@@ -13,6 +13,13 @@
 >
 > 另有一个 `ai.html`：**109 个 AI 相关入口**（赛事 / 岗位 / 学习路径 / 工具链 / 免费额度 / 信息源），每条写明"谁该用、什么时候别用"、能否直连、最后验证日期。做聚合，不做推荐。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
+  <img src="docs/images/home-light.png" alt="College-AM 首页：即将到期的考试节点、各省报名起点差 67 天、按职业出口分类的条目" width="100%">
+</picture>
+
+<sub>首页 · 深色模式下自动换成另一张 · 下面所有截图都是真实渲染，不是设计稿</sub>
+
 ---
 
 ## 这个项目做什么
@@ -61,7 +68,42 @@ m/*.html          7 个职业出口频道
   上海   2026-08-31 10:00 才开始报名      ← 相差 67 天
 ```
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/prov-dark.png">
+  <img src="docs/images/prov-light.png" alt="省级报名时间页：NCRE 31 个省级窗口逐条列出，天津 2026-06-25 最早、上海 2026-08-31 最晚" width="100%">
+</picture>
+
 只看全国通知，等于什么都没看。这就是本项目把「省级窗口」做成一等公民的原因。
+
+---
+
+## 两个特色页
+
+### `search.html` — 五条入口，不是一个搜索框
+
+关键词（跨条目 / 省级窗口 / AI 入口一起搜）、按时间（7 / 30 / 90 天内）、按省份（直接跳到省级表格那一行）、按标签（保研加分 / 团队赛 / 含金量高 / 免费……28 个）、按方向（7 个职业出口）。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.png">
+  <img src="docs/images/search-light.png" alt="快速检索页：栏目跳转条、关键词输入、按时间分档、按省份胶囊" width="100%">
+</picture>
+
+索引是构建期产物 `dist/search-index.json`（183 条 = 10 个条目 + 64 个省级窗口 + 109 个 AI 入口），查询在浏览器本地跑完——**你搜了什么，服务器不知道，因为这站没有服务器**。归一化规则（全角折半角、去标点、大小写）在构建期和浏览器端是同一份实现，测试里逐条比对，避免"搜得到但点不进去"。
+
+### `ai.html` — 109 个 AI 入口，做聚合不做推荐
+
+赛事 / 岗位 / 学习路径 / 工具链 / 免费额度 / 信息源，6 组 21 节。每条九个必填字段，其中三个是关键：`fit`（谁该用、什么时候别用）、能否不用代理直连、最后验证日期。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ai-dark.png">
+  <img src="docs/images/ai-light.png" alt="AI 板块：六个分区导航、109 条入口，需代理的条目单独标出" width="100%">
+</picture>
+
+**没有排序、没有推荐、没有"猜你喜欢"**——顺序是固定的人工排序。109 条里需代理 2 条（1.8%，单独标出并可一键隐藏），第三方整理的 10 条也标了出处。外链由 `scripts/check-ai-links.mjs` 每周实测一次并回写验证日期；打不开的不删、只是让它自然变旧、被标成"待复验"。
+
+> 上面所有截图都是 1280px（手机为 390px）无头浏览器真实渲染的产物，深色版用 `prefers-color-scheme` 模拟，没有设计稿、没有后期美颜。
+
+---
 
 ## 快速开始
 
@@ -74,13 +116,11 @@ node scripts/build.mjs       # 生成静态站到 dist/
 node scripts/dev.mjs 4173    # 本地预览 http://127.0.0.1:4173
 
 node scripts/fetch.mjs       # 抓取官方源，产出候选变更到 data/review-queue.json
-node scripts/audit.mjs       # 审计产物：断链 / .ics / sitemap / PWA / AI 板块 / 检索索引 / 390px 溢出
+node scripts/audit.mjs       # 审计产物：断链 / .ics / sitemap / PWA / 分享卡片 / AI 板块 / 检索索引 / 390px 溢出
 node scripts/check-ai-links.mjs  # 实测 109 个 AI 外链，回写验证日期（--dry-run 只看不写）
 
 npm run check                # 一条命令跑完全部（校验 + 测试 + 构建 + 审计）
 ```
-
----
 
 ---
 
@@ -106,11 +146,20 @@ SITE_ORIGIN=https://am.example.com node scripts/build.mjs
 
 > 产物是**纯相对路径**的静态文件，所以扔在域名根、仓库子路径、还是直接双击 `dist/index.html` 都能跑——这也是它能同时当 PWA 和「本地桌面快捷方式」的原因。
 
+每个页面也都带 `og:image`（`site/assets/og.png`，1200×630），分享到微信 / Discord / X 时用的是这张卡片。**仓库首页的社交预览图需要手动设一次**：Settings → Social preview → 上传 `docs/images/social-preview-1280x640.png`（这一项 GitHub 没有 API，只能点）。
+
 ---
 
 ## 手机端
 
 响应式是第一层，PWA 是第二层——**不做 App 壳，也不上应用商店**。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/mobile-dark.png">
+  <img src="docs/images/mobile.png" alt="手机端三屏：首页、快速检索、AI 板块，390px 宽" width="100%">
+</picture>
+
+<sub>390px 宽（iPhone 14 视口）· 左起：首页 / 快速检索 / AI 板块</sub>
 
 | 层 | 做了什么 |
 |---|---|
@@ -166,17 +215,19 @@ scripts/
   build.mjs                   # 静态站生成
   dev.mjs                     # 本地静态服务器
   test.mjs                    # 零依赖测试
-  audit.mjs                   # 产物审计（断链/.ics/sitemap/PWA/AI板块/检索索引/390px 溢出）
+  audit.mjs                   # 产物审计（断链/.ics/sitemap/PWA/分享卡片/AI板块/检索索引/390px 溢出）
   check-ai-links.mjs          # 外链存活检查，回写 verified（唯一能写这一列的入口）
 .github/workflows/ci.yml      # 每次 push：校验 + 测试 + 构建 + 审计
 .github/workflows/check-links.yml  # 每周一：实测外链，失效的开 issue
 .github/workflows/pages.yml     # push 到 main 自动构建并发布到 GitHub Pages
 site/assets/style.css         # 设计系统（移动优先 + 深色模式）
 site/assets/quick.js          # 浏览器端检索（约 4.8KB，XHR 拉索引后本地匹配）
+site/assets/og.png            # 分享卡片（1200x630），构建时拷进 dist/assets/
 dist/sw.js                    # Service Worker（构建时生成）
 dist/manifest.webmanifest     # PWA 清单（构建时生成）
 dist/                         # 构建产物（.gitignore 掉的）
-docs/                         # 可行性分析报告
+docs/                         # 可行性分析报告 + 研究笔记
+docs/images/                  # README 用的站点截图（深浅两套 + 手机三屏 + 分享卡）
 ```
 
 ---

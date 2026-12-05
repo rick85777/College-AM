@@ -133,6 +133,33 @@ pwaBad += noManifest;
 console.log("  PWA       manifest " + (fs.existsSync(mfPath) ? "✓" : "✗") + "，sw.js " + (fs.existsSync(swPath) ? "✓" : "✗") + "，问题 " + pwaBad);
 problems += pwaBad;
 
+// ---------- 5.5 分享卡片（og:image） ----------
+// 社交平台抓的是 og:image，缺了或写成相对路径，链接就没有头图
+let ogBad = 0;
+const ogFile = path.join(DIST, "assets", "og.png");
+let ogSize = "缺失";
+if (!fs.existsSync(ogFile)) { console.log("  ✗ 缺少 assets/og.png"); ogBad++; }
+else {
+  const b = fs.readFileSync(ogFile);
+  if (b.length < 24 || b.toString("ascii", 1, 4) !== "PNG") { console.log("  ✗ assets/og.png 不是合法 PNG"); ogBad++; }
+  else {
+    const w = b.readUInt32BE(16), h = b.readUInt32BE(20);
+    ogSize = w + "x" + h;
+    if (w !== 1200 || h !== 630) { console.log("  ✗ og.png 尺寸 " + w + "x" + h + "，应为 1200x630"); ogBad++; }
+  }
+}
+let ogMiss = 0;
+for (const f of files) {
+  const t = fs.readFileSync(f, "utf8");
+  const m = t.match(/property="og:image" content="([^"]+)"/);
+  if (!m) { ogMiss++; if (ogMiss <= 3) console.log("  ✗ 页面缺 og:image: " + rel(f)); continue; }
+  // 抓取器只认绝对 URL
+  if (!/^https?:\/\//.test(m[1])) { ogMiss++; if (ogMiss <= 3) console.log("  ✗ og:image 不是绝对地址: " + rel(f) + " -> " + m[1]); }
+}
+ogBad += ogMiss;
+console.log("  分享卡片  og.png " + ogSize + "，og:image " + (files.length - ogMiss) + "/" + files.length + " 页，问题 " + ogBad);
+problems += ogBad;
+
 
 // ---------- 6. AI 板块 ----------
 // 依据 docs/research/09-ai-ia.md §5：条目上限、必填字段、可核查性三件套

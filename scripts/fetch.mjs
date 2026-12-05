@@ -13,6 +13,7 @@
  */
 
 import { writeFile, readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const ROOT = process.cwd();
@@ -234,7 +235,9 @@ async function main() {
   console.log("     审核方式：逐条核对官方页面，确认后手工修改 data/province-signup.json 并更新 fetchedAt。\n");
 }
 
-const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+// 用 fileURLToPath 而不是 URL.pathname：后者会把中文路径百分号编码、且 Windows 下反斜杠不一致，
+// 会导致在本机「直接 node scripts/fetch.mjs」被判定为非直接运行，静默 exit 0。（GitHub Actions 的 ASCII 路径掩盖了这个 bug）
+const isDirectRun = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isDirectRun) {
   main().catch((e) => {
     console.error("抓取器异常：" + e.message);

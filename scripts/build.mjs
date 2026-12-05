@@ -19,6 +19,8 @@ const DIST = path.join(ROOT, "dist");
 const SITE = path.join(ROOT, "site");
 const NOW = new Date();
 const BUILD_STAMP = NOW.toISOString();
+// 站点根地址：GitHub Pages 用仓库子路径，自定义域名时用环境变量覆盖（SITE_ORIGIN=https://x.com npm run build）
+const SITE_ORIGIN = (process.env.SITE_ORIGIN || "https://rick85777.github.io/College-AM").replace(/\/$/, "");
 
 // ---------------- 工具 ----------------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -82,6 +84,14 @@ function layout({ title, description, body, current = "", base = "", extraHead =
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="College-AM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="${SITE_ORIGIN}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="College-AM · 大学生考证与竞赛时间轴">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE_ORIGIN}/assets/og.png">
 <link rel="stylesheet" href="${base}assets/style.css">
 <link rel="alternate" type="text/calendar" title="College-AM 全部日程" href="${base}calendar/all.ics">
 <link rel="icon" href="${base}assets/favicon.svg" type="image/svg+xml">
@@ -922,6 +932,7 @@ await mkdir(path.join(DIST, "assets"), { recursive: true });
 
 await cp(path.join(SITE, "assets", "style.css"), path.join(DIST, "assets", "style.css"));
 await cp(path.join(SITE, "assets", "quick.js"), path.join(DIST, "assets", "quick.js"));
+await cp(path.join(SITE, "assets", "og.png"), path.join(DIST, "assets", "og.png"));
 
 // 检索索引：与页面同版本产出，避免"搜得到但点进去 404"
 await writeFile(path.join(DIST, "search-index.json"), JSON.stringify(SEARCH_DOCS));
@@ -1150,8 +1161,6 @@ for (const c of majors.channels) {
 }
 
 // ---- robots / sitemap ----
-// 站点根地址：GitHub Pages 用仓库子路径，自定义域名时用环境变量覆盖（SITE_ORIGIN=https://x.com npm run build）
-const SITE_ORIGIN = (process.env.SITE_ORIGIN || "https://rick85777.github.io/College-AM").replace(/\/$/, "");
 await writeFile(path.join(DIST, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: " + SITE_ORIGIN + "/sitemap.xml\n");
 const urls = [
   "",
